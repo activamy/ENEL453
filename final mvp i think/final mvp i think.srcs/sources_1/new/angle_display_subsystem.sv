@@ -1,19 +1,28 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
+//==============================================================================
 // Module: angle_display_subsystem
 //
 // Purpose
-//   angle mode stuff
+//   Converts signed shaft encoder counts into an angle within one revolution (0 to 359 degrees), 
+//   selects between angle and count display values based on sw10 (display_sw) formats blanking bits, 
+//   and turns the selected value to BCD digits for the display.
 //
 // Block diagram
 //
-//   someone plz make it :(
+//   position ------------------- + --> [position_to_degrees] -(degrees)-> +
+//                               |                                         v
+//   display (sw10) ------------> + --> [count_display] -(bcd_val)-----> [bin_to_bcd] --> degrees_bcd
+//                                                    -(blank_digit)---> blank_digit
 //
 // Inputs
-//   no
+//   clk        : system clock
+//   reset      : synchronous active-high reset
+//   position   : measured shaft position in encoder counts (signed)
+//   display    : display mode select (sw10)
+//
 // Outputs
-//   no
-// 
+//   degrees_bcd : four BCD digits for the 7-segment display
+//   blank_digit : 7-segment digit blanking control bits
 //////////////////////////////////////////////////////////////////////////////////
 
 

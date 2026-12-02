@@ -205,6 +205,12 @@ module tb_disk_top;
             $display("FAIL blanking: AN4 turned on at %t", $time);
         end
 
+
+
+
+
+
+
     // added counts_check function
     task automatic count_checks(string what);
         localparam int REV_BITS     = $clog2(COUNTS_PER_REV);                   // 11 bits count 0..2047

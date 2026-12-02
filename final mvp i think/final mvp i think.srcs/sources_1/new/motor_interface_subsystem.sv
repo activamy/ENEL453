@@ -1,19 +1,33 @@
 `timescale 1ns / 1ps
-//////////////////////////////////////////////////////////////////////////////////
+//==============================================================================
 // Module: motor_interface_subsystem
 //
 // Purpose
-//   uhhhhhh motor stuff
+//   Generates the PWM step tick pulse and drives motor driver enable (PWM) and 
+//   direction control pins from the motor command and arm signal.
 //
 // Block diagram
 //
-//   someone plz make it :(
+//   clk, reset --> [downcounter] --(pwm_tick)-->+
+//                                               v
+//   command ---------------------------------> [motor_drive] --> motor_en
+//   arm -------------------------------------->               --> motor_in1
+//                                                             --> motor_in2
+//
+// Parameters
+//   CLK_FREQ : system clock frequency, Hz     
+//   PWM_FREQ : target motor PWM frequency, Hz 
 //
 // Inputs
-//   no
+//   clk      : system clock
+//   reset    : synchronous active-high reset
+//   arm      : motor arm enable (1 = motor runs, 0 = off)
+//   command  : signed motor command (-COMMAND_MAX to +COMMAND_MAX)
+//
 // Outputs
-//   no
-// 
+//   motor_en  : PWM output to ENB
+//   motor_in1 : forward output to IN3
+//   motor_in2 : reverse output to IN4
 //////////////////////////////////////////////////////////////////////////////////
 
 

@@ -3,8 +3,9 @@
 // Module: input_conditioning_subsystem
 //
 // Purpose
-//   To put all the synchronizer and debounce files into a subsystem to clean the top file up
-//
+//   To put all the synchronizer and debounce files into a subsystem
+//   Synchronizer for switches to sync with clock
+//   Debouncer for buttons to debounce
 // Block diagram
 //
 //   reset_button     --> [synchronizer] --> reset
@@ -33,17 +34,17 @@
 //   display_sw             : raw display mode switch (sw10)
 //
 // Parameters
-//   CLK_FREQ               :
-//   DEBOUNCE_MS            :
+//   CLK_FREQ               : system clock frequency, Hz    
+//   DEBOUNCE_MS            : push-button debounce time, ms
 //
 // Outputs
-//   reset                  :
-//   encoder_a, encoder_b   :
-//   kp                     :
-//   arm                    :
-//   step_up                :
-//   step_down              :
-//   display                :
+//   reset                  : clock-synchronized reset signal
+//   encoder_a, b           : clock-synchronized quadrature encoder
+//   kp                     : clock-synchronized kp
+//   arm                    : clock-synchronized arm 
+//   step_up                : debounced step-up button 
+//   step_down              : debounced step-down button 
+//   display                : clock-synchronized display mode select
 //
 //////////////////////////////////////////////////////////////////////////////////
 

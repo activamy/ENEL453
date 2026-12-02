@@ -5,15 +5,35 @@
 // Purpose
 //   Deals with the controller modules --> anything that helps measure the position of the disk
 //   and calculate the gains to affect the controller
+//
 // Block diagram
 //
-//   someone plz make it :(
+//   clk, reset --> [downcounter] --(control_tick)-->+
+//                                                    |
+//   encoder_a,b -> [quad_decoder] --(position)----->+--> [p_controller] --> command
+//                                                    ^
+//   step_up/down -> [setpoint_control] -(setpoint)->+
+//                                                    ^
+//   kp ----------------------------------------------+
+//
+// Parameters
+//   CLK_FREQ  : system clock frequency, Hz   
+//   CTRL_FREQ : controller sample rate, Hz   
 //
 // Inputs
-//   no
+//   clk        : system clock
+//   reset      : synchronous active-high reset
+//   encoder_a  : synchronized quadrature encoder channel A
+//   encoder_b  : synchronized quadrature encoder channel B
+//   kp         : proportional gain value (0 to 15)
+//   step_up    : debounced step-up button level 
+//   step_down  : debounced step-down button level 
+//
 // Outputs
-//   no
-// 
+//   position   : measured shaft position in encoder counts (signed)
+//   setpoint   : target shaft position in encoder counts (signed)
+//   command    : proportional motor command, clamped to +/-COMMAND_MAX 
+//
 //////////////////////////////////////////////////////////////////////////////////
 
 
