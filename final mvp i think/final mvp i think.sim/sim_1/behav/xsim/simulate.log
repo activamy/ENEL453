@@ -1,22 +1,3 @@
 Time resolution is 1 ps
-==============================================================
- tb_pi_controller: start
-==============================================================
---- TEST 1: reset values
-[PASS] T1 command is 0 after reset  (= 0)
-[PASS] T1 integrator sum is 0 after reset  (= 0)
---- TEST 2: error output
-[PASS] T2 error = 100 - 40 (no tick needed)  (= 60)
-[PASS] T2 error = 0 - 40  (= -40)
-[PASS] T2 error at positive extreme (no wrap)  (= 65535)
-[PASS] T2 error at negative extreme (no wrap)  (= -65535)
---- TEST 3: Ki = 0 gives P control only
-[PASS] T3 command still 0 before first tick  (= 0)
-[PASS] T3 Kp*error = 120  (= 120)
-[PASS] T3 command stays 120 and sum stays 0 over 10 ticks (Ki = 0)
-[PASS] T3 negative error: -120  (= -120)
-[PASS] T3 positive limit +255  (= 255)
-[PASS] T3 negative limit -255  (= -255)
-[PASS] T3 boundary: error 255, Kp 1 -> 255  (= 255)
-[PASS] T3 boundary: error 256, Kp 1 -> 255 (limited)  (= 255)
-[PASS] T3 boundary: error -255, Kp 1 -> -255  (= -255)
+PASS tb_p_controller (26 checks)
+$finish called at time : 520 ns : File "C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sim_1/imports/tb/tb_p_controller.sv" Line 235

@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<GenRun Id="synth_1" LaunchPart="xc7a35tcpg236-1" LaunchTime="1796324273" LaunchIncrCheckpoint="$PSRCDIR/utils_1/imports/synth_1/disk_top.dcp">
+<GenRun Id="synth_1" LaunchPart="xc7a35tcpg236-1" LaunchTime="1796328292" LaunchIncrCheckpoint="$PSRCDIR/utils_1/imports/synth_1/disk_top.dcp">
   <File Type="PA-TCL" Name="disk_top.tcl"/>
   <File Type="REPORTS-TCL" Name="disk_top_reports.tcl"/>
   <File Type="RDS-RDS" Name="disk_top.vds"/>
@@ -238,7 +238,9 @@
     </Config>
   </FileSet>
   <Strategy Version="1" Minor="2">
-    <StratHandle Name="Flow_RuntimeOptimized" Flow="Vivado Synthesis 2025"/>
+    <StratHandle Name="Flow_RuntimeOptimized" Flow="Vivado Synthesis 2025">
+      <Desc>Trades off Performance and Area for better Runtime.</Desc>
+    </StratHandle>
     <Step Id="synth_design">
       <Option Id="Directive">0</Option>
       <Option Id="FlattenHierarchy">1</Option>
