@@ -1,0 +1,4 @@
+Running: xsim.dir/tb_pi_controller_behav/xsimk.exe -simmode gui -wdb tb_pi_controller_behav.wdb -simrunnum 0 -socket 50562
+Design successfully loaded
+Design Loading Memory Usage: 11060 KB (Peak: 11060 KB)
+Design Loading CPU Usage: 93 ms
