@@ -56,6 +56,7 @@ if {$::dispatch::connected} {
 }
 
 OPTRACE "synth_1" START { ROLLUP_AUTO }
+set_param chipscope.maxJobs 3
 set_param general.usePosixSpawnForFork 1
 set_param synth.incrementalSynthesisCache C:/Users/activ/AppData/Roaming/Xilinx/Vivado/.Xil/Vivado-37228-akaangelchan/incrSyn
 set_param checkpoint.writeSynthRtdsInDcp 1

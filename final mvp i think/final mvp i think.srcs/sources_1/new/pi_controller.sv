@@ -76,7 +76,7 @@ module pi_controller
     localparam logic signed [OUT_WIDTH-1:0] CMD_MAX = OUT_WIDTH'(255);
     localparam logic signed [OUT_WIDTH-1:0] CMD_MIN = -OUT_WIDTH'(255);
 
-    logic signed [OUT_WIDTH-1:0]   p_action;
+    logic signed [P_OUT_WIDTH-1:0]   p_action;
     logic signed [I_OUT_WIDTH-1:0] i_action;
     logic signed [SUM_WIDTH-1:0]   unclamped_sum;
     logic                          past_limit;

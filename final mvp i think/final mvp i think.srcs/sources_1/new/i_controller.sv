@@ -103,5 +103,4 @@ module i_controller
             i_action <= OUT_WIDTH'(scaled_product);
         end
     end
-
 endmodule
