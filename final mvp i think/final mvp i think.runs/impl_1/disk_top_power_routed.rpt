@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
-| Date             : Thu Dec  3 13:04:11 2026
+| Date             : Thu Dec  3 14:09:58 2026
 | Host             : akaangelchan running 64-bit major release  (build 9200)
 | Command          : report_power -file disk_top_power_routed.rpt -pb disk_top_power_summary_routed.pb -rpx disk_top_power_routed.rpx
 | Design           : disk_top
@@ -30,10 +30,10 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.095        |
+| Total On-Chip Power (W)  | 0.099        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.023        |
+| Dynamic (W)              | 0.027        |
 | Device Static (W)        | 0.072        |
 | Effective TJA (C/W)      | 5.0          |
 | Max Ambient (C)          | 84.5         |
@@ -52,17 +52,17 @@ Table of Contents
 +----------------+-----------+----------+-----------+-----------------+
 | On-Chip        | Power (W) | Used     | Available | Utilization (%) |
 +----------------+-----------+----------+-----------+-----------------+
-| Clocks         |     0.003 |        3 |       --- |             --- |
-| Slice Logic    |     0.002 |      768 |       --- |             --- |
-|   LUT as Logic |     0.002 |      288 |     20800 |            1.38 |
-|   CARRY4       |    <0.001 |       52 |      8150 |            0.64 |
-|   Register     |    <0.001 |      287 |     41600 |            0.69 |
+| Clocks         |     0.002 |        3 |       --- |             --- |
+| Slice Logic    |     0.002 |      795 |       --- |             --- |
+|   LUT as Logic |     0.002 |      293 |     20800 |            1.41 |
+|   CARRY4       |    <0.001 |       55 |      8150 |            0.67 |
+|   Register     |    <0.001 |      297 |     41600 |            0.71 |
 |   Others       |     0.000 |       54 |       --- |             --- |
-| Signals        |     0.002 |      607 |       --- |             --- |
+| Signals        |     0.003 |      627 |       --- |             --- |
 | DSPs           |     0.003 |        3 |        90 |            3.33 |
-| I/O            |     0.013 |       48 |       106 |           45.28 |
+| I/O            |     0.016 |       48 |       106 |           45.28 |
 | Static Power   |     0.072 |          |           |                 |
-| Total          |     0.095 |          |           |                 |
+| Total          |     0.099 |          |           |                 |
 +----------------+-----------+----------+-----------+-----------------+
 
 
@@ -72,9 +72,9 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.019 |       0.010 |      0.010 |       NA    | Unspecified | NA         |
-| Vccaux    |       1.800 |     0.013 |       0.000 |      0.013 |       NA    | Unspecified | NA         |
-| Vcco33    |       3.300 |     0.005 |       0.004 |      0.001 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.020 |       0.011 |      0.010 |       NA    | Unspecified | NA         |
+| Vccaux    |       1.800 |     0.013 |       0.001 |      0.013 |       NA    | Unspecified | NA         |
+| Vcco33    |       3.300 |     0.006 |       0.005 |      0.001 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco18    |       1.800 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco15    |       1.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -141,13 +141,13 @@ Table of Contents
 +-------------------------+-----------+
 | Name                    | Power (W) |
 +-------------------------+-----------+
-| disk_top                |     0.023 |
+| disk_top                |     0.027 |
 |   ANGLE_DISPLAY         |     0.002 |
 |     BIN_TO_BCD          |     0.001 |
 |     POSITION_TO_DEGREES |     0.001 |
 |   INPUT_CONDITIONING    |     0.001 |
-|   POSITION_CONTROLLER   |     0.005 |
-|     PI_CONTROLLER       |     0.004 |
+|   POSITION_CONTROLLER   |     0.006 |
+|     PI_CONTROLLER       |     0.005 |
 |       u_i_controller    |     0.002 |
 |       u_p_controller    |     0.001 |
 +-------------------------+-----------+

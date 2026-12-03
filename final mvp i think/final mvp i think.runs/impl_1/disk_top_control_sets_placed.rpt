@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2025.1 (win64) Build 6140274 Thu May 22 00:12:29 MDT 2025
-| Date         : Thu Dec  3 13:02:57 2026
+| Date         : Thu Dec  3 14:09:30 2026
 | Host         : akaangelchan running 64-bit major release  (build 9200)
 | Command      : report_control_sets -verbose -file disk_top_control_sets_placed.rpt
 | Design       : disk_top
@@ -27,7 +27,7 @@ Table of Contents
 |    Minimum number of control sets                        |    11 |
 |    Addition due to synthesis replication                 |     0 |
 |    Addition due to physical synthesis replication        |     0 |
-| Unused register locations in slices containing registers |    17 |
+| Unused register locations in slices containing registers |    15 |
 +----------------------------------------------------------+-------+
 * Control sets can be merged at opt_design using control_set_merge or merge_equivalent_drivers
 ** Run report_qor_suggestions for automated merging and remapping suggestions
@@ -58,12 +58,12 @@ Table of Contents
 +--------------+-----------------------+------------------------+-----------------+--------------+
 | Clock Enable | Synchronous Set/Reset | Asynchronous Set/Reset | Total Registers | Total Slices |
 +--------------+-----------------------+------------------------+-----------------+--------------+
-| No           | No                    | No                     |              50 |           31 |
+| No           | No                    | No                     |              50 |           30 |
 | No           | No                    | Yes                    |               0 |            0 |
-| No           | Yes                   | No                     |             102 |           35 |
+| No           | Yes                   | No                     |             112 |           39 |
 | Yes          | No                    | No                     |               0 |            0 |
 | Yes          | No                    | Yes                    |               0 |            0 |
-| Yes          | Yes                   | No                     |             135 |           39 |
+| Yes          | Yes                   | No                     |             135 |           37 |
 +--------------+-----------------------+------------------------+-----------------+--------------+
 
 
@@ -75,15 +75,15 @@ Table of Contents
 +----------------+--------------------------------------------------------------------+--------------------------------------------------------------------+------------------+----------------+--------------+
 |  clk_IBUF_BUFG | POSITION_CONTROLLER/SETPOINT_CONTROL/setpoint[15]_i_1_n_0          | INPUT_CONDITIONING/RESET_SYNC/q[0]                                 |                2 |              7 |         3.50 |
 |  clk_IBUF_BUFG | MOTOR_INTERFACE/PWM_TICK_GEN/zero                                  | MOTOR_INTERFACE/MOTOR_DRIVE/MOTOR_PWM/counter[7]_i_1_n_0           |                2 |              8 |         4.00 |
-|  clk_IBUF_BUFG |                                                                    | ANGLE_DISPLAY/BIN_TO_BCD/bcd[15]_i_1_n_0                           |                3 |             16 |         5.33 |
+|  clk_IBUF_BUFG |                                                                    | ANGLE_DISPLAY/BIN_TO_BCD/bcd[15]_i_1_n_0                           |                4 |             16 |         4.00 |
 |  clk_IBUF_BUFG | ANGLE_DISPLAY/BIN_TO_BCD/bcd_out[15]_i_1_n_0                       | INPUT_CONDITIONING/RESET_SYNC/q[0]                                 |                6 |             16 |         2.67 |
 |  clk_IBUF_BUFG | POSITION_CONTROLLER/QUAD_DECODER/position[15]_i_1_n_0              | INPUT_CONDITIONING/RESET_SYNC/q[0]                                 |                4 |             16 |         4.00 |
-|  clk_IBUF_BUFG | POSITION_CONTROLLER/PI_CONTROLLER/u_i_controller/i_action1_i_1_n_0 | POSITION_CONTROLLER/PI_CONTROLLER/u_i_controller/sum_q[19]_i_1_n_0 |                6 |             20 |         3.33 |
-|  clk_IBUF_BUFG | POSITION_CONTROLLER/CONTROL_TICK_GEN/zero                          | INPUT_CONDITIONING/RESET_SYNC/q[0]                                 |                7 |             22 |         3.14 |
-|  clk_IBUF_BUFG | INPUT_CONDITIONING/STEP_DOWN_DEBOUNCE/count[0]_i_2_n_0             | INPUT_CONDITIONING/STEP_DOWN_DEBOUNCE/count[0]_i_1_n_0             |                6 |             23 |         3.83 |
+|  clk_IBUF_BUFG | POSITION_CONTROLLER/PI_CONTROLLER/u_i_controller/i_action1_i_1_n_0 | POSITION_CONTROLLER/PI_CONTROLLER/u_i_controller/sum_q[19]_i_1_n_0 |                5 |             20 |         4.00 |
+|  clk_IBUF_BUFG | POSITION_CONTROLLER/CONTROL_TICK_GEN/zero                          | INPUT_CONDITIONING/RESET_SYNC/q[0]                                 |                6 |             22 |         3.67 |
 |  clk_IBUF_BUFG | INPUT_CONDITIONING/STEP_UP_DEBOUNCE/count[0]_i_2_n_0               | INPUT_CONDITIONING/STEP_UP_DEBOUNCE/count[0]_i_1_n_0               |                6 |             23 |         3.83 |
-|  clk_IBUF_BUFG |                                                                    |                                                                    |               31 |             50 |         1.61 |
-|  clk_IBUF_BUFG |                                                                    | INPUT_CONDITIONING/RESET_SYNC/q[0]                                 |               32 |             86 |         2.69 |
+|  clk_IBUF_BUFG | INPUT_CONDITIONING/STEP_DOWN_DEBOUNCE/count[0]_i_2_n_0             | INPUT_CONDITIONING/STEP_DOWN_DEBOUNCE/count[0]_i_1_n_0             |                6 |             23 |         3.83 |
+|  clk_IBUF_BUFG |                                                                    |                                                                    |               30 |             50 |         1.67 |
+|  clk_IBUF_BUFG |                                                                    | INPUT_CONDITIONING/RESET_SYNC/q[0]                                 |               35 |             96 |         2.74 |
 +----------------+--------------------------------------------------------------------+--------------------------------------------------------------------+------------------+----------------+--------------+
 
 
