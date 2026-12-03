@@ -1,6 +1,6 @@
 `timescale 1ns / 1ps
 //==============================================================================
-// Testbench: tb_disk_top  (closed loop)
+// Testbench: tb_disk_top  (closed loop, full system + E4 PI & anti-windup)
 //
 // Tests the whole design with a simple model of the motor, disk and encoder
 // closing the loop:
@@ -28,11 +28,18 @@
 //   2. btnR: setpoint +512 (+90 deg); the disk settles within +/-8 counts,
 //      with no more than 20 counts (3.5 deg) of overshoot at Kp = 2
 //   3. btnL twice: setpoint -512 (-90 deg = 270 deg on the display)
-//   4. the display digits match the disk angle; the Kp LEDs show Kp
+//   4. the display digits match the disk angle; the Kp LEDs show Kp and
+//      Ki LEDs show Ki
 //   5. disarmed (sw[15] down): the motor outputs stay off even with an error
 //   6. the leftmost display digit is blanked: AN4 never turns on
-//      (when you add the counts display, which lights all four digits, this
-//      check must apply in degrees mode only: see the monitor below)
+//      in degrees mode (and counts display mode matches encoder counts)
+//   7. [E4] PI controller check through DUT:
+//        - Kp=1, Ki=0 stops short of +512 (P-only static friction deadband)
+//        - Kp=1, Ki=4 settles within +/-PI_SETTLE_TOL of +512
+//        - Anti-windup enabled (windup_switch=0) vs disabled (1, sw[11] up)
+//          at Kp=2, Ki=4 on a +90 deg step: disabling anti-windup causes
+//          noticeably larger peak overshoot than anti-windup enabled
+//        - Disarming (arm_switch=0) holds integral sum at 0 and stops motor
 // Prints PASS or FAIL.
 //==============================================================================
 
@@ -55,6 +62,10 @@ module tb_disk_top;
     localparam int  TOLERANCE        = 8;       // allowed steady-state error, counts
     localparam int  KP             = 2;
 
+    // [E4] Parameters for PI & anti-windup verification
+    localparam int  PI_KI_TEST       = 4;
+    localparam int  PI_SETTLE_TOL    = 12;      // counts (~2.1 deg) for PI step check
+
     logic                clk              = 0;
     logic                reset_button     = 1;
     logic                step_up_button   = 0;
@@ -67,9 +78,13 @@ module tb_disk_top;
     logic                CA, CB, CC, CD, CE, CF, CG, DP;
     logic                AN1, AN2, AN3, AN4;
     int                  errors           = 0;
-    
-    //added
-    logic                display_sw = 0;
+
+    // Display mode switch
+    logic                display_sw       = 0;
+
+    // [E4] Full-system ports added to disk_top: Ki switches (sw[7:4]) and windup switch (sw[11])
+    logic [KP_WIDTH-1:0] ki_switches      = '0;
+    logic                windup_switch    = 0;       // 0 = anti-windup ON, 1 = OFF (sw[11])
 
     disk_top #(
         .CLK_FREQ(CLK_FREQ),
@@ -82,7 +97,9 @@ module tb_disk_top;
         .step_up_button(step_up_button),
         .step_down_button(step_down_button),
         .kp_switches(kp_switches),
+        .ki_switches(ki_switches),         // [E4] wired to disk_top
         .arm_switch(arm_switch),
+        .windup_switch(windup_switch),       // [E4] wired to disk_top
         .ch_a(ch_a),
         .ch_b(ch_b),
         .motor_en(motor_en),
@@ -92,8 +109,6 @@ module tb_disk_top;
         .CA(CA), .CB(CB), .CC(CC), .CD(CD), .CE(CE), .CF(CF), .CG(CG),
         .DP(DP),
         .AN1(AN1), .AN2(AN2), .AN3(AN3), .AN4(AN4),
-        
-        // added
         .display_sw(display_sw)
     );
 
@@ -159,6 +174,27 @@ module tb_disk_top;
         step_down_button = 0; wait_seconds(0.03);
     endtask
 
+    // [E4] Clean synchronous reset helper to re-zero plant, inputs, and controller state
+    task automatic apply_reset();
+        reset_button     = 1;
+        step_up_button   = 0;
+        step_down_button = 0;
+        arm_switch       = 1;
+        display_sw       = 0;
+        ki_switches      = '0;
+        windup_switch    = 0;
+        wait_seconds(0.02);
+        drive_average    = 0.0;
+        drive_delayed    = 0.0;
+        speed            = 0.0;
+        angle            = 0.0;
+        delay_index      = 0;
+        foreach (delay_line[i]) delay_line[i] = 0.0;
+        @(posedge clk);
+        reset_button     = 0;
+        wait_seconds(0.05);
+    endtask
+
     task automatic check_settled(int target, string what);
         int position, degrees, shown;
         position = DUT.POSITION_CONTROLLER.position;
@@ -192,49 +228,133 @@ module tb_disk_top;
         if (DUT.POSITION_CONTROLLER.position > peak_position) peak_position = DUT.POSITION_CONTROLLER.position;
 
     //--------------------------------------------------------------------------
-    // Display blanking: the leftmost digit (AN4, active low) must never turn on.
-    // This is true of the degrees display only. When you add the counts
-    // display (sw[10] up lights all four digits), add your switch to the
-    // condition below, so that the check only runs in degrees mode.
+    // Display blanking: the leftmost digit (AN4, active low) must never turn on
+    // in degrees mode (!display_sw).
     //--------------------------------------------------------------------------
     int an4_errors = 0;
 
-    always @(posedge clk)           // added only for degree mode
+    always @(posedge clk)
         if (!reset_button && !display_sw && AN4 === 1'b0 && an4_errors == 0) begin
             an4_errors++;
             $display("FAIL blanking: AN4 turned on at %t", $time);
         end
 
-
-
-
-
-
-
-    // added counts_check function
+    // Counts display check function
     task automatic count_checks(string what);
-        localparam int REV_BITS     = $clog2(COUNTS_PER_REV);                   // 11 bits count 0..2047
+        localparam int REV_BITS = $clog2(COUNTS_PER_REV);
         int shown, expected;
-        
-        display_sw = 1;                                                         // switch out of degree mode
-        wait_seconds(0.001);
-        
-        expected = DUT.POSITION_CONTROLLER.position[REV_BITS-1:0];
-        
-        shown = DUT.ANGLE_DISPLAY.degrees_bcd[15:12] * 1000 + DUT.ANGLE_DISPLAY.degrees_bcd[11:8] * 100     // degree_bcd has both position or degree, i didnt feel like changing the name
-                + DUT.ANGLE_DISPLAY.degrees_bcd[7:4] * 10 + DUT.ANGLE_DISPLAY.degrees_bcd[3:0];
-                
-        if (shown != expected) begin        // check displays actual value
-            errors++;
-            $display("FAIL %s: expected is %d, but %d is shown", what, expected, shown);
-        end
-        
-        display_sw = 0;     // switch back to degree mode for other tests to run
+
+        display_sw = 1;
         wait_seconds(0.001);
 
+        expected = DUT.POSITION_CONTROLLER.position[REV_BITS-1:0];
+
+        shown = DUT.ANGLE_DISPLAY.degrees_bcd[15:12] * 1000
+              + DUT.ANGLE_DISPLAY.degrees_bcd[11:8]  * 100
+              + DUT.ANGLE_DISPLAY.degrees_bcd[7:4]   * 10
+              + DUT.ANGLE_DISPLAY.degrees_bcd[3:0];
+
+        if (shown != expected) begin
+            errors++;
+            $display("FAIL %s: expected is %0d, but %0d is shown", what, expected, shown);
+        end
+
+        display_sw = 0;
+        wait_seconds(0.001);
     endtask
 
+    //--------------------------------------------------------------------------
+    // [E4] Closed-loop PI controller & anti-windup self-check task through DUT
+    //--------------------------------------------------------------------------
+    task automatic check_pi_controller();
+        localparam int STEP_TARGET = COUNTS_PER_REV / 4; // +512 (+90 deg)
+        int pos_p_only, pos_pi_settled;
+        int peak_aw_on, peak_aw_off;
+        int err_aw_on, err_aw_off;
 
+        $display("--- Running E4 PI Controller & Anti-Windup Checks ---");
+
+        // 1. Kp=1, Ki=0: P-only stops short of +512 due to static friction
+        apply_reset();
+        kp_switches   = KP_WIDTH'(1);
+        ki_switches   = '0;
+        windup_switch = 1'b0;
+        press_up();
+        wait_seconds(2.0);
+        pos_p_only = DUT.POSITION_CONTROLLER.position;
+        $display("E4 Kp=1, Ki=0 (P-only): pos = %0d (target = %0d)", pos_p_only, STEP_TARGET);
+        if (pos_p_only >= STEP_TARGET - TOLERANCE) begin
+            errors++;
+            $display("FAIL E4 P-only: expected pos < %0d at Kp=1, Ki=0, got %0d",
+                     STEP_TARGET - TOLERANCE, pos_p_only);
+        end
+
+        // 2. Kp=1, Ki=4 (anti-windup ON): integral action eliminates steady-state shortfall
+        apply_reset();
+        kp_switches   = KP_WIDTH'(1);
+        ki_switches   = KP_WIDTH'(PI_KI_TEST);
+        windup_switch = 1'b0;
+        press_up();
+        wait_seconds(2.5);
+        pos_pi_settled = DUT.POSITION_CONTROLLER.position;
+        if (led[7:4] !== KP_WIDTH'(PI_KI_TEST)) begin
+            errors++;
+            $display("FAIL E4 LEDs: led[7:4] = %b, expected %b", led[7:4], KP_WIDTH'(PI_KI_TEST));
+        end
+        $display("E4 Kp=1, Ki=%0d (AW ON): pos = %0d (target = %0d +/- %0d)",
+                 PI_KI_TEST, pos_pi_settled, STEP_TARGET, PI_SETTLE_TOL);
+        if (pos_pi_settled < STEP_TARGET - PI_SETTLE_TOL ||
+            pos_pi_settled > STEP_TARGET + PI_SETTLE_TOL) begin
+            errors++;
+            $display("FAIL E4 PI settle: pos = %0d, expected %0d +/- %0d",
+                     pos_pi_settled, STEP_TARGET, PI_SETTLE_TOL);
+        end
+
+        // 3. Anti-windup ON vs OFF at Kp=2, Ki=4 on a +90 deg step
+        apply_reset();
+        kp_switches   = KP_WIDTH'(2);
+        ki_switches   = KP_WIDTH'(PI_KI_TEST);
+        windup_switch = 1'b0;   // anti-windup ON
+        peak_position = 0;
+        press_up();
+        wait_seconds(2.0);
+        peak_aw_on = peak_position;
+        err_aw_on  = (peak_aw_on > STEP_TARGET) ? (peak_aw_on - STEP_TARGET) : 0;
+
+        apply_reset();
+        kp_switches   = KP_WIDTH'(2);
+        ki_switches   = KP_WIDTH'(PI_KI_TEST);
+        windup_switch = 1'b1;   // anti-windup OFF (sw[11] up -> windup allowed)
+        peak_position = 0;
+        press_up();
+        wait_seconds(2.0);
+        peak_aw_off = peak_position;
+        err_aw_off  = (peak_aw_off > STEP_TARGET) ? (peak_aw_off - STEP_TARGET) : 0;
+
+        $display("E4 +90 deg overshoot: AW ON = %0d counts (peak %0d), AW OFF = %0d counts (peak %0d)",
+                 err_aw_on, peak_aw_on, err_aw_off, peak_aw_off);
+        if (err_aw_off <= err_aw_on + 10) begin
+            errors++;
+            $display("FAIL E4 anti-windup: expected larger overshoot with anti-windup OFF (%0d) than ON (%0d)",
+                     err_aw_off, err_aw_on);
+        end
+
+        // 4. Verify disarm (arm_switch = 0) stops the motor even with non-zero Ki & error
+        arm_switch = 1'b0;
+        press_up();
+        fork
+            begin : pi_disarm_watch
+                forever @(posedge clk)
+                    if (motor_en || motor_in1 || motor_in2) begin
+                        errors++;
+                        $display("FAIL E4 disarm: motor driven while disarmed at %t", $time);
+                        disable pi_disarm_watch;
+                    end
+            end
+            wait_seconds(0.3);
+        join_any
+        disable fork;
+    endtask
 
     //--------------------------------------------------------------------------
     // Test sequence
@@ -266,7 +386,6 @@ module tb_disk_top;
         press_down();
         wait_seconds(1.5);
         check_settled(-(COUNTS_PER_REV / 4), "-90 deg");
-        // added a counts_checks
         count_checks("count check");
 
         // Disarmed: the motor must stay off even with a large error.
@@ -285,6 +404,9 @@ module tb_disk_top;
             wait_seconds(0.5);
         join_any
         disable fork;
+
+        // [E4] Run closed-loop PI controller & anti-windup check through DUT
+        check_pi_controller();
 
         errors += an4_errors;
         if (errors == 0) $display("PASS tb_disk_top");
