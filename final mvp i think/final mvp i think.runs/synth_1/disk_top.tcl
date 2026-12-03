@@ -4,7 +4,7 @@
 
 set TIME_start [clock seconds] 
 namespace eval ::optrace {
-  variable script "C:/Users/activ/OneDrive/Document/GitHub/ENEL453/MVP yall/MVP yall.runs/synth_1/disk_top.tcl"
+  variable script "C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.runs/synth_1/disk_top.tcl"
   variable category "vivado_synth"
 }
 
@@ -57,9 +57,8 @@ if {$::dispatch::connected} {
 
 OPTRACE "synth_1" START { ROLLUP_AUTO }
 set_param general.usePosixSpawnForFork 1
-set_param synth.incrementalSynthesisCache C:/Users/activ/AppData/Roaming/Xilinx/Vivado/.Xil/Vivado-3424-akaangelchan/incrSyn
+set_param synth.incrementalSynthesisCache C:/Users/activ/AppData/Roaming/Xilinx/Vivado/.Xil/Vivado-37228-akaangelchan/incrSyn
 set_param checkpoint.writeSynthRtdsInDcp 1
-set_msg_config -id {Common 17-41} -limit 10000000
 set_msg_config -id {Synth 8-256} -limit 10000
 set_msg_config -id {Synth 8-638} -limit 10000
 OPTRACE "Creating in-memory project" START { }
@@ -68,36 +67,38 @@ create_project -in_memory -part xc7a35tcpg236-1
 set_param project.singleFileAddWarning.threshold 0
 set_param project.compositeFile.enableAutoGeneration 0
 set_param synth.vivado.isSynthRun true
-set_property webtalk.parent_dir {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/MVP yall/MVP yall.cache/wt} [current_project]
-set_property parent.project_path {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/MVP yall/MVP yall.xpr} [current_project]
+set_property webtalk.parent_dir {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.cache/wt} [current_project]
+set_property parent.project_path {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.xpr} [current_project]
 set_property default_lib xil_defaultlib [current_project]
 set_property target_language Verilog [current_project]
-set_property ip_output_repo {c:/Users/activ/OneDrive/Document/GitHub/ENEL453/MVP yall/MVP yall.cache/ip} [current_project]
+set_property ip_output_repo {c:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.cache/ip} [current_project]
 set_property ip_cache_permissions {read write} [current_project]
 OPTRACE "Creating in-memory project" END { }
 OPTRACE "Adding files" START { }
 read_verilog -library xil_defaultlib -sv {
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/disk_pkg.sv
-  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/MVP yall/MVP yall.srcs/sources_1/new/angle_display_subsystem.sv}
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/bin_to_bcd.sv
-  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/MVP yall/MVP yall.srcs/sources_1/new/count_display.sv}
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/debounce.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/digit_multiplexor.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/downcounter.sv
-  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/MVP yall/MVP yall.srcs/sources_1/new/input_conditioning_subsystem.sv}
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/motor_drive.sv
-  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/MVP yall/MVP yall.srcs/sources_1/new/motor_interface_subsystem.sv}
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/p_controller.sv
-  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/MVP yall/MVP yall.srcs/sources_1/new/position_controller_subsystem.sv}
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/position_to_degrees.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/pwm.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/quad_decoder.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/setpoint_control.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/seven_segment_decoder.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/seven_segment_digit_selector.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/seven_segment_display_subsystem.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/synchronizer.sv
-  C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/rtl/disk_top.sv
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/disk_pkg.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/new/angle_display_subsystem.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/bin_to_bcd.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/new/count_display.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/debounce.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/digit_multiplexor.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/downcounter.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/new/i_controller.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/new/input_conditioning_subsystem.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/motor_drive.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/new/motor_interface_subsystem.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/p_controller.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/new/pi_controller.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/new/position_controller_subsystem.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/position_to_degrees.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/pwm.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/quad_decoder.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/setpoint_control.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/seven_segment_decoder.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/seven_segment_digit_selector.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/seven_segment_display_subsystem.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/synchronizer.sv}
+  {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/sources_1/imports/rtl/disk_top.sv}
 }
 OPTRACE "Adding files" END { }
 # Mark all dcp files as not used in implementation to prevent them from being
@@ -108,10 +109,12 @@ OPTRACE "Adding files" END { }
 foreach dcp [get_files -quiet -all -filter file_type=="Design\ Checkpoint"] {
   set_property used_in_implementation false $dcp
 }
-read_xdc C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/constraints/disk_basys3.xdc
-set_property used_in_implementation false [get_files C:/ENEL453/MVP/ENEL453_MVP_Spinning_Disk/constraints/disk_basys3.xdc]
+read_xdc {{C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/constrs_1/imports/constraints/disk_basys3.xdc}}
+set_property used_in_implementation false [get_files {{C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/constrs_1/imports/constraints/disk_basys3.xdc}}]
 
 set_param ips.enableIPCacheLiteLoad 1
+
+read_checkpoint -auto_incremental -incremental {C:/Users/activ/OneDrive/Document/GitHub/ENEL453/final mvp i think/final mvp i think.srcs/utils_1/imports/synth_1/disk_top.dcp}
 close [open __synthesis_is_running__ w]
 
 OPTRACE "synth_design" START { }

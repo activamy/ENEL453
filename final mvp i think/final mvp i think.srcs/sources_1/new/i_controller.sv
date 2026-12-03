@@ -73,13 +73,13 @@ module i_controller
     logic signed [PROD_WIDTH-1:0] scaled_product;
 
     always_comb begin
-        sum_plus_err = (ACC_WIDTH + 1)'(sum_q) + (ACC_WIDTH + 1)'(error);           // forced to same width 
-        sum_next     = sum_q;                                           
+        sum_plus_err = (ACC_WIDTH + 1)'(sum_q) + (ACC_WIDTH + 1)'(error);
+        sum_next     = sum_q;
 
-        if (!arm || (ki == '0)) begin                                               // motor disarmed or ki == 0
+        if (!arm || (ki == '0)) begin
             sum_next = '0;
         end else if (sample_tick) begin
-            if (antiwindup_disable || !past_limit) begin    
+            if (antiwindup_disable || !past_limit) begin
                 if (sum_plus_err > (ACC_WIDTH + 1)'(ACC_MAX)) begin
                     sum_next = ACC_MAX;
                 end else if (sum_plus_err < (ACC_WIDTH + 1)'(ACC_MIN)) begin
@@ -89,21 +89,19 @@ module i_controller
                 end
             end
         end
+
+        ki_signed      = PROD_WIDTH'({1'b0, ki});
+        scaled_product = (PROD_WIDTH'(sum_q) * ki_signed) >>> SHIFT_BITS;
     end
 
     always_ff @(posedge clk) begin
         if (reset) begin
-            sum_q <= '0;
+            sum_q    <= '0;
+            i_action <= '0;
         end else begin
-            sum_q <= sum_next;
+            sum_q    <= sum_next;
+            i_action <= OUT_WIDTH'(scaled_product);
         end
-    end
-
-    always_comb begin
-        // Zero-extend unsigned ki into signed product width so multiplication is signed
-        ki_signed      = PROD_WIDTH'({1'b0, ki});
-        scaled_product = (PROD_WIDTH'(sum_q) * ki_signed) >>> SHIFT_BITS;       // calculated
-        i_action       = OUT_WIDTH'(scaled_product);
     end
 
 endmodule
