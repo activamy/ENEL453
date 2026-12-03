@@ -1,4 +1,0 @@
-Time resolution is 1 ps
-FAIL: 4 ticks of +200 error with ki=4: i_action = 75, expected = 100
-FAIL: antiwindup_disable=1 allows sum to continue to 1200: i_action = 125, expected = 150
-FAIL: re-armed with ki=4 adds +300: i_action = 0, expected = 37

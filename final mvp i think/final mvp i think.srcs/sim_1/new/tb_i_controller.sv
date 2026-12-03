@@ -3,7 +3,7 @@
 // Testbench: tb_i_controller
 //
 // Purpose
-//   Pass/fail testbench for i_controller.
+//   Pass/fail testbench for i_controller (with registered sum_q and i_action).
 //
 // Tests Included
 //   Case 1: Synchronous reset clears integrator sum and i_action to 0
@@ -86,6 +86,8 @@ module tb_i_controller;
         @(posedge clk);
         @(negedge clk);
         sample_tick = 1'b0;
+        // Allow one additional posedge so registered i_action reflects the new sum_q
+        @(posedge clk);
         #1;
     end
     endtask
@@ -97,7 +99,6 @@ module tb_i_controller;
     );
         logic signed [OUT_WIDTH-1:0] expected_action;
     begin
-        #1;
         expected_action = calc_expected_action(expected_sum, k_val);
 
         if (DUT.sum_q !== expected_sum) begin
@@ -125,6 +126,8 @@ module tb_i_controller;
         repeat (2) @(posedge clk);
         @(negedge clk);
         reset = 1'b0;
+        @(posedge clk);
+        #1;
         check('0, 4'd0, "after synchronous reset");
 
         // Case 2: Non-sample_tick clock cycles do not accumulate error
@@ -133,6 +136,7 @@ module tb_i_controller;
         ki    = 4'd4;
         error = 17'sd200;
         repeat (3) @(posedge clk);
+        #1;
         check('0, 4'd4, "no accumulation without sample_tick");
 
         // Case 3: Integral action adds up once per sample_tick and scales by (Ki * sum) >>> 5
@@ -141,24 +145,23 @@ module tb_i_controller;
         check(21'sd800, 4'd4, "4 ticks of +200 error with ki=4");
 
         // Case 4: Conditional anti-windup freeze (windup enabled: antiwindup_disable=0, past_limit=1)
-        // Sum stays frozen at 800 even though error is still +200
         @(negedge clk);
-        past_limit = 1'b1;
+        past_limit         = 1'b1;
         antiwindup_disable = 1'b0;
         repeat (3) pulse_tick();
         check(21'sd800, 4'd4, "anti-windup freeze holds sum at 800 when past_limit=1");
 
         // Case 5: Anti-windup disabled (antiwindup_disable=1) allows sum to keep increasing past limit
-        // 2 more ticks of +200 -> sum = 800 + 400 = 1200, action = (1200 * 4) >>> 5 = 150
+        // 2 more ticks of +200 -> sum = 1200, action = (1200 * 4) >>> 5 = 150
         @(negedge clk);
         antiwindup_disable = 1'b1;
         repeat (2) pulse_tick();
         check(21'sd1200, 4'd4, "antiwindup_disable=1 allows sum to continue to 1200");
 
-        // Case 6: Arm switch off (!arm) clears sum to 0 on next sample_tick
+        // Case 6: Arm switch off (!arm) clears sum to 0
         @(negedge clk);
-        arm        = 1'b0;
-        past_limit = 1'b0;
+        arm                = 1'b0;
+        past_limit         = 1'b0;
         antiwindup_disable = 1'b0;
         pulse_tick();
         check('0, 4'd4, "arm=0 clears sum to 0");
