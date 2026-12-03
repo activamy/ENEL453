@@ -1,7 +1,7 @@
 Vivado Simulator v2025.1.0
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved.
 Copyright 2022-2025 Advanced Micro Devices, Inc. All Rights Reserved.
-Running: C:/Xilinx/2025.1/Vivado/bin/unwrapped/win64.o/xelab.exe --incr --debug typical --relax --mt 2 -L xil_defaultlib -L uvm -L unisims_ver -L unimacro_ver -L secureip --snapshot tb_pi_controller_behav xil_defaultlib.tb_pi_controller xil_defaultlib.glbl -log elaborate.log 
+Running: C:/Xilinx/2025.1/Vivado/bin/unwrapped/win64.o/xelab.exe --incr --debug typical --relax --mt 2 -L xil_defaultlib -L uvm -L unisims_ver -L unimacro_ver -L secureip --snapshot tb_i_controller_behav xil_defaultlib.tb_i_controller xil_defaultlib.glbl -log elaborate.log 
 Using 2 slave threads.
 Starting static elaboration
 Pass Through NonSizing Optimizer
@@ -10,9 +10,7 @@ Starting simulation data flow analysis
 Completed simulation data flow analysis
 Time Resolution for simulation is 1ps
 Compiling package xil_defaultlib.disk_pkg
-Compiling module xil_defaultlib.p_controller(OUT_WIDTH=22)
 Compiling module xil_defaultlib.i_controller(IN_WIDTH=17,KI_WIDT...
-Compiling module xil_defaultlib.pi_controller(IN_WIDTH=16,KP_WID...
-Compiling module xil_defaultlib.tb_pi_controller
+Compiling module xil_defaultlib.tb_i_controller
 Compiling module xil_defaultlib.glbl
-Built simulation snapshot tb_pi_controller_behav
+Built simulation snapshot tb_i_controller_behav
