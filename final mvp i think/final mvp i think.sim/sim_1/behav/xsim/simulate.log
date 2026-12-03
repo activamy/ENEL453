@@ -1,3 +1,11 @@
 Time resolution is 1 ps
-PASS tb_i_controller
-$finish called at time : 1422 ns : File "C:/Users/julia/OneDrive/Desktop/GitHub/GitHub/ARGH/ENEL453/final mvp i think/final mvp i think.srcs/sim_1/new/tb_i_controller.sv" Line 204
+     after reset setpoint     0  position     0  display 0000 deg
+         +90 deg setpoint   512  position   515  display 0090 deg
+    +90 deg step overshoot 3 counts
+         -90 deg setpoint  -512  position  -515  display 0269 deg
+--- Running E4 PI Controller & Anti-Windup Checks ---
+E4 Kp=1, Ki=0 (P-only): pos = 479 (target = 512)
+E4 Kp=1, Ki=4 (AW ON): pos = 509 (target = 512 +/- 12)
+E4 +90 deg overshoot: AW ON = 40 counts (peak 552), AW OFF = 344 counts (peak 856)
+PASS tb_disk_top
+$finish called at time : 13283003500 ns : File "C:/Users/julia/OneDrive/Desktop/GitHub/GitHub/ARGH/ENEL453/final mvp i think/final mvp i think.srcs/sim_1/imports/tb/tb_disk_top.sv" Line 414

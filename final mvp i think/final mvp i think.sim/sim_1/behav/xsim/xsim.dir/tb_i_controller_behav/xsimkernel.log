@@ -2,3 +2,6 @@ Running: xsim.dir/tb_i_controller_behav/xsimk.exe -simmode gui -wdb tb_i_control
 Design successfully loaded
 Design Loading Memory Usage: 10992 KB (Peak: 10992 KB)
 Design Loading CPU Usage: 46 ms
+Simulation completed
+Simulation Memory Usage: 13036 KB (Peak: 13036 KB)
+Simulation CPU Usage: 108 ms
