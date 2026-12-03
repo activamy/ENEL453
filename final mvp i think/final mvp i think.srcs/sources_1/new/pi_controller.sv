@@ -70,11 +70,13 @@ module pi_controller
     output logic signed [OUT_WIDTH-1:0] command
 );
     localparam int P_OUT_WIDTH = IN_WIDTH + KP_WIDTH + 2;
-    localparam int I_OUT_WIDTH = OUT_WIDTH + 2;
+    localparam int I_OUT_WIDTH = ACC_WIDTH;
     localparam int SUM_WIDTH   = ((P_OUT_WIDTH > I_OUT_WIDTH) ? P_OUT_WIDTH : I_OUT_WIDTH) + 2;
-            // prevents som_width from being truncated
-    localparam logic signed [OUT_WIDTH-1:0] CMD_MAX = OUT_WIDTH'(255);
-    localparam logic signed [OUT_WIDTH-1:0] CMD_MIN = -OUT_WIDTH'(255);
+
+    localparam int signed CMD_MAX_VAL = 255;
+    localparam int signed CMD_MIN_VAL = -255;
+    localparam logic signed [OUT_WIDTH-1:0] CMD_MAX = OUT_WIDTH'(CMD_MAX_VAL);
+    localparam logic signed [OUT_WIDTH-1:0] CMD_MIN = OUT_WIDTH'(CMD_MIN_VAL);
 
     logic signed [P_OUT_WIDTH-1:0]   p_action;
     logic signed [I_OUT_WIDTH-1:0] i_action;
@@ -123,12 +125,12 @@ module pi_controller
 
         // Freeze integration when unclamped P+I is past +/-255 in the same
         // direction as error
-        past_limit = ((unclamped_sum > SUM_WIDTH'(CMD_MAX)) && (error > '0)) ||
-                     ((unclamped_sum < SUM_WIDTH'(CMD_MIN)) && (error < '0));
+        past_limit = ((unclamped_sum > SUM_WIDTH'(CMD_MAX_VAL)) && ($signed(error) > 0)) ||
+                     ((unclamped_sum < SUM_WIDTH'(CMD_MIN_VAL)) && ($signed(error) < 0));
 
-        if (unclamped_sum > SUM_WIDTH'(CMD_MAX)) begin
+        if (unclamped_sum > SUM_WIDTH'(CMD_MAX_VAL)) begin
             command = CMD_MAX;
-        end else if (unclamped_sum < SUM_WIDTH'(CMD_MIN)) begin
+        end else if (unclamped_sum < SUM_WIDTH'(CMD_MIN_VAL)) begin
             command = CMD_MIN;
         end else begin
             command = OUT_WIDTH'(unclamped_sum);
