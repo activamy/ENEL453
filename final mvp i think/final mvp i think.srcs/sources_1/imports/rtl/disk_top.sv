@@ -127,7 +127,9 @@ module disk_top
     input  logic                 step_up_button,
     input  logic                 step_down_button,
     input  logic [KP_WIDTH-1:0]  kp_switches,
-    input  logic                 arm_switch,    
+    input  logic [KP_WIDTH-1:0]  ki_switches,       // add
+    input  logic                 arm_switch,       
+    input  logic                 windup_switch,     // add
     input  logic                 ch_a,
     input  logic                 ch_b,
     output logic                 motor_en,
@@ -154,20 +156,19 @@ module disk_top
     logic                             encoder_a;
     logic                             encoder_b;
     logic        [KP_WIDTH-1:0]       kp;
-    logic                             arm;    
+    
+    logic        [KP_WIDTH-1:0]       ki;       // added
+    logic                             arm;
+    logic                             antiwindup_disable;  //add    
     logic                             step_up;
     logic                             step_down;
-//    logic                             control_tick;
-//    logic                             pwm_tick;
     logic signed [POSITION_WIDTH-1:0] position;
     logic signed [POSITION_WIDTH-1:0] setpoint;
     logic signed [COMMAND_WIDTH-1:0]  command;
-//    logic        [DEGREES_WIDTH-1:0]  degrees;
     logic        [15:0]               degrees_bcd;
     
     // Added
     logic                             display;
-//    logic        [15:0]               bcd_val;
     logic        [3:0]                blank_digit;
 
 
@@ -184,7 +185,9 @@ module disk_top
         .step_up_button(step_up_button),
         .step_down_button(step_down_button),
         .kp_switches(kp_switches),
-        .arm_switch(arm_switch),    
+        .ki_switches(ki_switches),
+        .arm_switch(arm_switch),
+        .windup_switch(windup_switch),    
         .ch_a(ch_a),
         .ch_b(ch_b),
         .display_sw(display_sw),
@@ -193,7 +196,9 @@ module disk_top
         .encoder_a(encoder_a),
         .encoder_b(encoder_b),
         .kp(kp),
+        .ki(ki),
         .arm(arm),
+        .antiwindup_disable(antiwindup_disable),
         .step_up(step_up),
         .step_down(step_down),
         .display(display)
@@ -212,6 +217,9 @@ module disk_top
         .encoder_a(encoder_a),
         .encoder_b(encoder_b),
         .kp(kp),
+        .ki(ki),
+        .arm(arm),
+        .antiwindup_disable(antiwindup_disable),
         .step_up(step_up),
         .step_down(step_down),
         .position(position),
@@ -273,7 +281,7 @@ module disk_top
     // LEDs: status at a glance
     //--------------------------------------------------------------------------
     assign led[3:0]   = kp;           // gain Kp, in binary
-    assign led[7:4]   = 4'b0000;      // unused
+    assign led[7:4]   = ki;           // Ki in binary
     assign led[8]     = encoder_a;    // encoder channel A (flickers when turning)
     assign led[9]     = encoder_b;    // encoder channel B (flickers when turning)
     assign led[12:10] = 3'b000;       // unused

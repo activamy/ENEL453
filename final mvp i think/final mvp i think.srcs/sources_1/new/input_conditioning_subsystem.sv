@@ -6,13 +6,16 @@
 //   To put all the synchronizer and debounce files into a subsystem
 //   Synchronizer for switches to sync with clock
 //   Debouncer for buttons to debounce
+//
 // Block diagram
 //
 //   reset_button     --> [synchronizer] --> reset
 //   ch_a             --> [synchronizer] --> encoder_a
 //   ch_b             --> [synchronizer] --> encoder_b
 //   kp_switches      --> [synchronizer] --> kp
+//   ki_switches      --> [synchronizer] --> ki
 //   arm_switch       --> [synchronizer] --> arm
+//   windup_switch    --> [synchronizer] --> antiwindup_disable
 //   display_sw       --> [synchronizer] --> display
 //
 //   step_up_button   --> [debounce] ----+--> step_up
@@ -23,25 +26,29 @@
 //                            |
 //                          reset
 //
+// Parameters
+//   CLK_FREQ               : system clock frequency, Hz    
+//   DEBOUNCE_MS            : push-button debounce time, ms
+//
 // Inputs
 //   clk                    : System clock
 //   reset_button           : raw reset button (btnC), 1 while pressed
 //   step_up_button         : raw step up button (btnR), 1 while pressed
 //   step_down_button       : raw step down button (btnL), 1 while pressed
-//   kp_switches            : raw proportional gain switched (sw[3:0])
-//   arm_switch             : raw arm switch (sw15), 1 to let motor run
+//   kp_switches            : raw proportional gain switches (sw[3:0])
+//   ki_switches            : raw integral gain switches (sw[7:4])
+//   arm_switch             : raw arm switch (sw[15]), 1 to let motor run
+//   windup_switch          : raw anti-windup disable switch (sw[11]), 1 disables freeze
 //   ch_a, ch_b             : raw encoder a and b channels (Pmod JB1, JB2)
-//   display_sw             : raw display mode switch (sw10)
-//
-// Parameters
-//   CLK_FREQ               : system clock frequency, Hz    
-//   DEBOUNCE_MS            : push-button debounce time, ms
+//   display_sw             : raw display mode switch (sw[10])
 //
 // Outputs
 //   reset                  : clock-synchronized reset signal
 //   encoder_a, b           : clock-synchronized quadrature encoder
-//   kp                     : clock-synchronized kp
-//   arm                    : clock-synchronized arm 
+//   kp                     : clock-synchronized kp (0 to 15)
+//   ki                     : clock-synchronized ki (0 to 15)
+//   arm                    : clock-synchronized arm (1 = armed)
+//   antiwindup_disable     : clock-synchronized anti-windup disable (1 = disabled)
 //   step_up                : debounced step-up button 
 //   step_down              : debounced step-down button 
 //   display                : clock-synchronized display mode select
@@ -60,7 +67,9 @@ module input_conditioning_subsystem
     input  logic                 step_up_button,
     input  logic                 step_down_button,
     input  logic [KP_WIDTH-1:0]  kp_switches,
-    input  logic                 arm_switch,    
+    input  logic [KP_WIDTH-1:0]  ki_switches,
+    input  logic                 arm_switch,
+    input  logic                 windup_switch,    
     input  logic                 ch_a,
     input  logic                 ch_b,
     
@@ -71,7 +80,9 @@ module input_conditioning_subsystem
     output logic                             encoder_a,
     output logic                             encoder_b,
     output logic        [KP_WIDTH-1:0]       kp,
+    output logic        [KP_WIDTH-1:0]       ki,
     output logic                             arm,
+    output logic                             antiwindup_disable,
     output logic                             step_up,
     output logic                             step_down,
 
@@ -107,13 +118,22 @@ module input_conditioning_subsystem
         .q(encoder_b)                 // synchronized channel B
     );
 
-    // Gain switches, all four bits in one synchronizer.
+    // Kp switches, all four bits in one synchronizer.
     synchronizer #(
         .WIDTH(KP_WIDTH)               // 4 switches
     ) KP_SYNC (
         .clk(clk),                    // system clock
         .d(kp_switches),              // sw[3:0]
         .q(kp)                        // synchronized gain, 0 to 15
+    );
+    
+    // Ki switches, all four bits in one synchronizer.
+    synchronizer #(
+        .WIDTH(KP_WIDTH)               // 4 switches
+    ) KI_SYNC (
+        .clk(clk),                    // system clock
+        .d(ki_switches),              // sw[7:4]
+        .q(ki)                        // synchronized gain, 0 to 15
     );
 
     // Arm switch.
@@ -123,6 +143,15 @@ module input_conditioning_subsystem
         .clk(clk),                    // system clock
         .d(arm_switch),               // sw[15]
         .q(arm)                       // synchronized: 1 = motor allowed to run
+    );
+    
+    // Antiwindup switch.
+    synchronizer #(
+        .WIDTH(1)
+    ) WINDUP_SYNC (
+        .clk(clk),                    // system clock
+        .d(windup_switch),               // sw[11]
+        .q(antiwindup_disable)        // synchronized: 1 = disabled
     );
     
     // Count Display Switch
