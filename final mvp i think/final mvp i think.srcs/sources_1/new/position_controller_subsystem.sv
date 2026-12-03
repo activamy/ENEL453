@@ -8,11 +8,11 @@
 //
 // Block diagram
 //
-//   clk, reset --> [downcounter] --(control_tick)-->+
+//   clk, reset --> [downcounter] --(control_tick)--> +
 //                                                    |
-//   encoder_a,b -> [quad_decoder] --(position)----->+--> [p_controller] --> command
+//   encoder_a,b -> [quad_decoder] --(position)-----> +--> [p_controller] --> command
 //                                                    ^
-//   step_up/down -> [setpoint_control] -(setpoint)->+
+//   step_up/down -> [setpoint_control] -(setpoint)-> +
 //                                                    ^
 //   kp ----------------------------------------------+
 //
@@ -107,9 +107,9 @@ module position_controller_subsystem
         .KP_WIDTH(KP_WIDTH),          // kp: 4 bits, 0 to 15
         .FRAC_BITS(0),                // Kp is a whole number
         .OUT_WIDTH(COMMAND_WIDTH),    // command: 9 bits
-        .OUT_MAX(COMMAND_MAX),        // +255: full power forward
-        .OUT_MIN(-COMMAND_MAX)        // -255: full power reverse
-    ) P_CONTROLLER (
+        .OUT_MAX(),                   // no limit
+        .OUT_MIN()                    // no limit
+    ) P_CONTROLLER (                
         .clk(clk),                    // system clock
         .reset(reset),                // synchronous reset: command = 0
         .sample_tick(control_tick),   // update 100 times per second
