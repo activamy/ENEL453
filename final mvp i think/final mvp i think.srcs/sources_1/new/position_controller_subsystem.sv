@@ -3,36 +3,39 @@
 // Module: position_controller_subsystem
 //
 // Purpose
-//   Deals with the controller modules --> anything that helps measure the position of the disk
-//   and calculate the gains to affect the controller
+//   Deals with the controller modules --> anything that helps measure the
+//   position of the disk and calculate the PI gains to affect the controller
 //
 // Block diagram
 //
 //   clk, reset --> [downcounter] --(control_tick)--> +
 //                                                    |
-//   encoder_a,b -> [quad_decoder] --(position)-----> +--> [p_controller] --> command
+//   encoder_a,b -> [quad_decoder] --(position)-----> +--> [pi_controller] --> command
 //                                                    ^
 //   step_up/down -> [setpoint_control] -(setpoint)-> +
 //                                                    ^
-//   kp ----------------------------------------------+
+//   kp, ki, arm, antiwindup_disable -----------------+
 //
 // Parameters
 //   CLK_FREQ  : system clock frequency, Hz   
 //   CTRL_FREQ : controller sample rate, Hz   
 //
 // Inputs
-//   clk        : system clock
-//   reset      : synchronous active-high reset
-//   encoder_a  : synchronized quadrature encoder channel A
-//   encoder_b  : synchronized quadrature encoder channel B
-//   kp         : proportional gain value (0 to 15)
-//   step_up    : debounced step-up button level 
-//   step_down  : debounced step-down button level 
+//   clk                : system clock
+//   reset              : synchronous active-high reset
+//   encoder_a          : synchronized quadrature encoder channel A
+//   encoder_b          : synchronized quadrature encoder channel B
+//   kp                 : proportional gain value (0 to 15)
+//   ki                 : integral gain value (0 to 15)
+//   arm                : motor arm status (1 = armed, 0 = hold I sum at 0)
+//   antiwindup_disable : 1 disables conditional anti-windup freeze, 0 enables
+//   step_up            : debounced step-up button level 
+//   step_down          : debounced step-down button level 
 //
 // Outputs
-//   position   : measured shaft position in encoder counts (signed)
-//   setpoint   : target shaft position in encoder counts (signed)
-//   command    : proportional motor command, clamped to +/-COMMAND_MAX 
+//   position           : measured shaft position in encoder counts (signed)
+//   setpoint           : target shaft position in encoder counts (signed)
+//   command            : PI motor command, clamped to +/-COMMAND_MAX 
 //
 //////////////////////////////////////////////////////////////////////////////////
 
@@ -48,6 +51,9 @@ module position_controller_subsystem
     input  logic                             encoder_a,
     input  logic                             encoder_b,
     input  logic        [KP_WIDTH-1:0]       kp,
+    input  logic        [KP_WIDTH-1:0]       ki,
+    input  logic                             arm,
+    input  logic                             antiwindup_disable, 
     input  logic                             step_up,
     input  logic                             step_down,
     
@@ -102,21 +108,25 @@ module position_controller_subsystem
     // p_controller knows nothing about the disk (it is written to be reused
     // unchanged, for example inside a PI controller), so the disk's sizes and
     // limits are given to it here, as parameters.
-    p_controller #(
-        .IN_WIDTH(POSITION_WIDTH),    // setpoint and position: 16 bits
-        .KP_WIDTH(KP_WIDTH),          // kp: 4 bits, 0 to 15
-        .FRAC_BITS(0),                // Kp is a whole number
-        .OUT_WIDTH(COMMAND_WIDTH),    // command: 9 bits
-        .OUT_MAX(),                   // no limit
-        .OUT_MIN()                    // no limit
-    ) P_CONTROLLER (                
-        .clk(clk),                    // system clock
-        .reset(reset),                // synchronous reset: command = 0
-        .sample_tick(control_tick),   // update 100 times per second
-        .reference(setpoint),         // desired position, counts
-        .measured(position),          // measured position, counts
-        .kp(kp),                      // gain from sw[3:0]
-        .error(),                     // setpoint - position: not needed here
-        .p_action(command)            // -255 (full reverse) to +255 (full forward)
+    pi_controller #(
+        .IN_WIDTH(POSITION_WIDTH),                   // setpoint and position: 16 bits
+        .KP_WIDTH(KP_WIDTH),                         // kp: 4 bits, 0 to 15
+        .KI_WIDTH(KP_WIDTH),                         // ki: 4 bits, 0 to 15
+        .SHIFT_BITS(5),                              // scaling shift for integral
+        .FRAC_BITS(0),                               // Kp is a whole number
+        .ACC_WIDTH(21),                              // signed accumulator width
+        .OUT_WIDTH(COMMAND_WIDTH)                    // command: 9 bits
+    ) PI_CONTROLLER (                               
+        .clk(clk),                                   // system clock
+        .reset(reset),                               // synchronous reset: command = 0
+        .sample_tick(control_tick),                  // update 100 times per second
+        .arm(arm),                                   // motor armed or not
+        .antiwindup_disable(antiwindup_disable),     // windup on or off
+        .reference(setpoint),                        // desired position, counts
+        .measured(position),                         // measured position, counts
+        .kp(kp),                                     // gain from sw[3:0]
+        .ki(ki),                                     // gain from sw[7:4]
+        .error(),                                    // setpoint - position: not needed here
+        .command(command)
     );
 endmodule

@@ -51,6 +51,7 @@ module pi_controller
     parameter int IN_WIDTH   = POSITION_WIDTH,
     parameter int KP_WIDTH   = disk_pkg::KP_WIDTH,
     parameter int KI_WIDTH   = disk_pkg::KP_WIDTH,
+    parameter int FRAC_BITS  = 0,
     parameter int SHIFT_BITS = 5,
     parameter int ACC_WIDTH  = 21,
     parameter int OUT_WIDTH  = COMMAND_WIDTH
@@ -65,13 +66,13 @@ module pi_controller
     input  logic        [KI_WIDTH-1:0]  ki,
     input  logic                        antiwindup_disable,
 
-    output logic signed [IN_WIDTH-1:0]  error,
+    output logic signed [IN_WIDTH:0]  error,
     output logic signed [OUT_WIDTH-1:0] command
 );
-
+    localparam int P_OUT_WIDTH = IN_WIDTH + KP_WIDTH + 2;
     localparam int I_OUT_WIDTH = OUT_WIDTH + 2;
-    localparam int SUM_WIDTH   = I_OUT_WIDTH + 2;
-
+    localparam int SUM_WIDTH   = ((P_OUT_WIDTH > I_OUT_WIDTH) ? P_OUT_WIDTH : I_OUT_WIDTH) + 2;
+            // prevents som_width from being truncated
     localparam logic signed [OUT_WIDTH-1:0] CMD_MAX = OUT_WIDTH'(255);
     localparam logic signed [OUT_WIDTH-1:0] CMD_MIN = -OUT_WIDTH'(255);
 
@@ -86,22 +87,21 @@ module pi_controller
     p_controller #(
         .IN_WIDTH  (IN_WIDTH),
         .KP_WIDTH  (KP_WIDTH),
-        .OUT_WIDTH (OUT_WIDTH),
-        .CMD_MIN   (-32768),
-        .CMD_MAX   (32767)
+        .FRAC_BITS (FRAC_BITS),
+        .OUT_WIDTH (P_OUT_WIDTH)
     ) u_p_controller (
         .clk         (clk),
         .reset       (reset),
         .sample_tick (sample_tick),
-        .reference   (reference),
+       .reference   (reference),
         .measured    (measured),
         .kp          (kp),
         .error       (error),
-        .command     (p_action)
+        .p_action    (p_action)
     );
 
     i_controller #(
-        .IN_WIDTH   (IN_WIDTH),
+        .IN_WIDTH   (IN_WIDTH + 1),
         .KI_WIDTH   (KI_WIDTH),
         .SHIFT_BITS (SHIFT_BITS),
         .ACC_WIDTH  (ACC_WIDTH),
